@@ -1,0 +1,36 @@
+name: Move Second Year notes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with LFS
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Move semester folders to 2nd Year
+        run: |
+          set -e
+          mkdir -p "2nd Year"
+          git mv "CSC/Second Year/CSE 3rd Semester" "2nd Year/CSE 3rd Semester"
+          git mv "CSC/Second Year/CSE 4th Semester" "2nd Year/CSE 4th Semester"
+          if [ -f .gitattributes ]; then
+            sed -i 's|CSC/Second\\ Year|2nd\\ Year|g; s|CSC/Second Year|2nd Year|g' .gitattributes
+            cat .gitattributes
+            git add .gitattributes
+          fi
+          git status --short | head -20
+
+      - name: Commit and push move
+        run: |
+          git config user.name "Md Sojib Ahmed"
+          git config user.email "189368116+sojibahmed404@users.noreply.github.com"
+          git commit -m "Move Second Year notes to 2nd Year folder like 1st Year"
+          git push
